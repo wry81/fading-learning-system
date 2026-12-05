@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 
 import { useLearningStore } from '../store/learningStore'
+import { useLanguage } from '../i18n'
 import type { FadingEvent, FadingStage } from '../types'
 
 const STAGE_LABELS: Record<FadingStage, string> = {
@@ -47,6 +48,7 @@ function stageArrow(fromStage: FadingStage, toStage: FadingStage) {
 }
 
 export default function AbilityHistory() {
+  const { isEnglish } = useLanguage()
   const abilityLevel = useLearningStore((s) => s.abilityLevel)
   const fadingStage = useLearningStore((s) => s.fadingStage)
   const questionHistory = useLearningStore((s) => s.questionHistory)
@@ -61,12 +63,12 @@ export default function AbilityHistory() {
 
   return (
     <section>
-      <h2 className="text-l2 text-[#3D2E7C]">能力成长记录</h2>
+      <h2 className="text-l2 text-[#3D2E7C]">{isEnglish ? 'Ability Progress' : '能力成长记录'}</h2>
 
       <div className="mt-4 rounded-2xl bg-[#FFFFFF] p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-l4 text-[#6353AC]">当前能力</div>
+            <div className="text-l4 text-[#6353AC]">{isEnglish ? 'Current ability' : '当前能力'}</div>
             <div className="mt-1 text-l1 text-[#3D2E7C]">
               {safeAbility}
               <span className="text-l4 font-semibold text-[#6353AC]">/4</span>
@@ -80,21 +82,21 @@ export default function AbilityHistory() {
                 STAGE_COLORS[fadingStage].badge,
               ].join(' ')}
             >
-              {STAGE_LABELS[fadingStage]}
+              {isEnglish ? ({ full_support: 'Full Support', partial: 'Procedural Support', minimal: 'Directional Support', none: 'No Support' } as const)[fadingStage] : STAGE_LABELS[fadingStage]}
             </span>
             <div className="text-l3 text-[#3D2E7C]">
-              已完成 {questionHistory.length} 题
+              {isEnglish ? `${questionHistory.length} problems completed` : `已完成 ${questionHistory.length} 题`}
             </div>
           </div>
         </div>
       </div>
 
       <div className="mt-6">
-        <div className="text-l3 font-semibold text-[#3D2E7C]">成长时间线</div>
+        <div className="text-l3 font-semibold text-[#3D2E7C]">{isEnglish ? 'Progress timeline' : '成长时间线'}</div>
 
         {timeline.length === 0 ? (
           <div className="mt-3 rounded-2xl bg-[#FFFFFF] px-4 py-3 text-l4 text-[#6353AC]">
-            还没有等级变化记录，继续学习吧！
+            {isEnglish ? 'No support-level changes yet. Keep learning!' : '还没有等级变化记录，继续学习吧！'}
           </div>
         ) : (
           <div className="mt-4">
@@ -122,14 +124,14 @@ export default function AbilityHistory() {
                       <div className="app-card px-4 py-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="text-l3 font-semibold text-[#3D2E7C]">
-                            {stageArrow(e.fromStage, e.toStage)}
+                            {isEnglish ? `${({ full_support: 'Full Support', partial: 'Procedural Support', minimal: 'Directional Support', none: 'No Support' } as const)[e.fromStage]} → ${({ full_support: 'Full Support', partial: 'Procedural Support', minimal: 'Directional Support', none: 'No Support' } as const)[e.toStage]}` : stageArrow(e.fromStage, e.toStage)}
                           </div>
                           <div className="text-l4 text-[#6353AC]">
                             {fmtTs(e.timestamp)}
                           </div>
                         </div>
                         <div className="mt-1 text-l4 text-[#6353AC]">
-                          等级 {e.abilityLevelAtChange}
+                          {isEnglish ? 'Level' : '等级'} {e.abilityLevelAtChange}
                         </div>
                       </div>
                     </div>

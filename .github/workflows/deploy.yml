@@ -24,7 +24,7 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VITE_DEEPSEEK_API_KEY: ${{ secrets.VITE_DEEPSEEK_API_KEY }}
+          VITE_HINT_API_URL: ${{ vars.VITE_HINT_API_URL }}
           
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v3

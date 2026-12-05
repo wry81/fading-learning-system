@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 
 import AbilityHistory from '../components/AbilityHistory'
 import FadingIndicator from '../components/FadingIndicator'
+import { useLanguage } from '../i18n'
 import { experimentQuestions } from '../data/questions'
 import planIcon from '../assets/plan.svg'
 import skillIcon from '../assets/home.svg'
@@ -32,10 +33,10 @@ const SKILL_MODULES: SkillModule[] = [
   },
 ]
 
-function formatYmd(dateLike: string) {
+function formatYmd(dateLike: string, locale = 'zh-CN') {
   const d = new Date(dateLike)
   if (Number.isNaN(d.getTime())) return dateLike
-  return d.toLocaleDateString('zh-CN', {
+  return d.toLocaleDateString(locale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -43,8 +44,8 @@ function formatYmd(dateLike: string) {
   })
 }
 
-function todayYmd() {
-  return new Date().toLocaleDateString('zh-CN', {
+function todayYmd(locale = 'zh-CN') {
+  return new Date().toLocaleDateString(locale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -58,12 +59,14 @@ function SkillModuleCard({
   totalQuestions,
   completed,
   onStart,
+  isEnglish,
 }: {
   module: SkillModule
   pL: number
   totalQuestions: number
   completed: boolean
   onStart: () => void
+  isEnglish: boolean
 }) {
   const progress = Math.round(Math.min(1, Math.max(0, pL)) * 100)
   const borderColor = completed ? '#C9EBCA' : module.borderColor
@@ -103,22 +106,22 @@ function SkillModuleCard({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-l2 text-[#3D2E7C]">{module.title}</h3>
+            <h3 className="text-l2 text-[#3D2E7C]">{isEnglish ? 'Multiplicative Relationships and Parts' : module.title}</h3>
             {completed ? (
               <span className="rounded-full bg-[#C9EBCA] px-2.5 py-0.5 text-l4 font-semibold text-[#2D5E30]">
-                已完成
+                {isEnglish ? 'Completed' : '已完成'}
               </span>
             ) : null}
           </div>
 
           {completed ? (
             <p className="mt-2 text-l3 font-semibold text-[#2D5E30]">
-              已完成 {totalQuestions}/{totalQuestions} 题
+              {isEnglish ? `Completed ${totalQuestions}/${totalQuestions} problems` : `已完成 ${totalQuestions}/${totalQuestions} 题`}
             </p>
           ) : (
             <div className="mt-2">
               <div className="flex items-center justify-between text-l4 text-[#6353AC]">
-                <span>掌握度 P(L)</span>
+                <span>{isEnglish ? 'Mastery P(L)' : '掌握度 P(L)'}</span>
                 <span>{progress}%</span>
               </div>
               <div className="mt-1 h-2 overflow-hidden rounded-full bg-[#D5D6F2]">
@@ -139,7 +142,7 @@ function SkillModuleCard({
         ].join(' ')}
         onClick={onStart}
       >
-        {completed ? '再次练习' : '开始练习'}
+        {isEnglish ? (completed ? 'Practice again' : 'Start practice') : (completed ? '再次练习' : '开始练习')}
       </button>
     </div>
   )
@@ -147,6 +150,7 @@ function SkillModuleCard({
 
 export default function Home() {
   const navigate = useNavigate()
+  const { isEnglish } = useLanguage()
 
   const currentParticipantId = useLearningStore((s) => s.currentParticipantId)
   const condition = useLearningStore((s) => s.condition)
@@ -173,11 +177,11 @@ export default function Home() {
   const historyItems = useMemo(() => {
     if (sessions.length <= 1) return []
     return sessions.map((s, idx) => ({
-      label: `第${idx + 1}次学习`,
+      label: isEnglish ? `Session ${idx + 1}` : `第${idx + 1}次学习`,
       date: s.date,
       count: s.answers.length,
     }))
-  }, [sessions])
+  }, [sessions, isEnglish])
 
   const startSkill = (skillType: SkillType) => {
     setCurrentSkillType(skillType)
@@ -193,25 +197,25 @@ export default function Home() {
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="text-l1 text-[#FFFFFF]/90">
-              你好，参与者 {currentParticipantId ?? '—'}！
+              {isEnglish ? `Hello, participant ${currentParticipantId ?? '—'}!` : `你好，参与者 ${currentParticipantId ?? '—'}！`}
             </h1>
-            <p className="mt-1 text-l4 text-[#FFFFFF]/60">{todayYmd()}</p>
+            <p className="mt-1 text-l4 text-[#FFFFFF]/60">{todayYmd(isEnglish ? 'en-US' : 'zh-CN')}</p>
           </div>
         </header>
 
         <section className="rounded-2xl bg-[#FFFFFF]/80 p-5 shadow-sm">
           <h2 className="text-l2 flex items-center gap-2 text-[#2D2D2D]">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#9F9DF3]/50">
-              <img src={skillIcon} width="30" height="30" alt="能力" />
+              <img src={skillIcon} width="30" height="30" alt={isEnglish ? 'Ability' : '能力'} />
             </span>
-            当前能力
+            {isEnglish ? 'Current ability' : '当前能力'}
           </h2>
           <div className="mt-4 space-y-4">
             <FadingIndicator />
 
             <div className="flex flex-wrap items-center justify-between gap-3 text-l3 font-semibold text-[#2D2D2D]">
-              <span> 已完成 {questionHistory.length} 题</span>
-              <span> 第 {sessionCount} 次学习</span>
+              <span>{isEnglish ? `${questionHistory.length} problems completed` : `已完成 ${questionHistory.length} 题`}</span>
+              <span>{isEnglish ? `Session ${sessionCount}` : `第 ${sessionCount} 次学习`}</span>
             </div>
           </div>
         </section>
@@ -228,6 +232,7 @@ export default function Home() {
                 pL={state?.pL ?? 0.05}
                 totalQuestions={total}
                 completed={completed}
+                isEnglish={isEnglish}
                 onStart={() => startSkill(module.skillType)}
               />
             )
@@ -242,7 +247,7 @@ export default function Home() {
 
         {historyItems.length > 0 ? (
           <section className="app-card bg-[#FFFFFF] p-5">
-            <h2 className="text-l2 text-[#3D2E7C]">历史记录</h2>
+            <h2 className="text-l2 text-[#3D2E7C]">{isEnglish ? 'History' : '历史记录'}</h2>
             <div className="mt-4 space-y-3">
               {historyItems.map((h, idx) => (
                 <div
@@ -253,7 +258,7 @@ export default function Home() {
                     {h.label}
                   </span>
                   <span className="text-l4 text-[#6353AC]">
-                    {formatYmd(h.date)} · 完成 {h.count} 题
+                    {formatYmd(h.date, isEnglish ? 'en-US' : 'zh-CN')} · {isEnglish ? `${h.count} problems completed` : `完成 ${h.count} 题`}
                   </span>
                 </div>
               ))}

@@ -2,29 +2,39 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { detectCondition, useParticipantStore } from '../store/participantStore'
+import { useLanguage } from '../i18n'
 import { useLearningStore } from '../store/learningStore'
+import { useAdaptiveV2Store } from '../store/adaptiveV2Store'
 import { persistCurrentSession } from '../utils/sessionPersistence'
 import type { StudyCondition } from '../types'
 
-function formatDate(iso: string) {
+function formatDate(iso: string, locale: string) {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
-  return d.toLocaleString('zh-CN')
+  return d.toLocaleString(locale)
 }
 
-function ConditionBadge({ condition }: { condition: StudyCondition }) {
+function ConditionBadge({ condition, isEnglish }: { condition: StudyCondition; isEnglish: boolean }) {
   const meta = {
     fading: {
-      label: '实验组：AI自适应脚手架',
+      label: isEnglish ? 'Condition A: Adaptive AI Scaffolding' : '实验组：AI自适应脚手架',
       cls: 'bg-[#FF9BB3]/40 text-[#3D2E7C]',
     },
     fixed: {
-      label: '对照组：固定AI脚手架',
+      label: isEnglish ? 'Condition B: Continuous AI Support' : '对照组：固定AI脚手架',
       cls: 'bg-[#C9EBCA] text-[#2D5E30]',
     },
     no_ai: {
-      label: '对照组：无AI支持',
+      label: isEnglish ? 'Condition C: No AI Support' : '对照组：无AI支持',
       cls: 'bg-[#D5D6F2] text-[#6353AC]',
+    },
+    adaptive_v2: {
+      label: isEnglish ? 'Condition D: Adaptive Fading V2' : 'D 组：Adaptive Fading V2',
+      cls: 'bg-[#FFD93D]/40 text-[#3D2E7C]',
+    },
+    fixed_fading: {
+      label: isEnglish ? 'Condition E: Fixed Fading' : 'E 组：固定渐退',
+      cls: 'bg-[#B8E4FF] text-[#3D2E7C]',
     },
   }[condition]
 
@@ -38,6 +48,7 @@ function ConditionBadge({ condition }: { condition: StudyCondition }) {
 }
 
 export default function Login() {
+  const { isEnglish, setLanguage } = useLanguage()
   const isResearcher =
     new URLSearchParams(window.location.search).get('researcher') === 'true'
 
@@ -52,21 +63,29 @@ export default function Login() {
   const startLearningSession = useLearningStore((s) => s.startSession)
   const initBKT = useLearningStore((s) => s.initBKT)
   const restoreFromSession = useLearningStore((s) => s.restoreFromSession)
+  const initializeV2Participant = useAdaptiveV2Store((s) => s.initializeParticipant)
+  const exportAllV2Data = useAdaptiveV2Store((s) => s.exportAllV2Data)
 
   const [participantId, setParticipantId] = useState('')
   const trimmedId = participantId.trim()
 
   const validationError = useMemo(() => {
-    if (!trimmedId) return '请输入参与者编号'
-    if (getParticipant(trimmedId)) return '该参与者编号已存在'
+    if (!trimmedId) return isEnglish ? 'Enter a participant ID' : '请输入参与者编号'
+    if (getParticipant(trimmedId)) return isEnglish ? 'This participant ID already exists' : '该参与者编号已存在'
     return null
-  }, [trimmedId, getParticipant])
+  }, [trimmedId, getParticipant, isEnglish])
 
   const startNew = () => {
     if (validationError) return
     const p = createParticipant(trimmedId)
     setCurrentParticipantId(p.id)
     setCondition(p.condition)
+    if (p.condition === 'adaptive_v2' || p.condition === 'fixed_fading') {
+      initializeV2Participant(p.id, p.condition)
+      persistCurrentSession()
+      navigate('/tutorial')
+      return
+    }
     initBKT(0)
     startLearningSession()
     persistCurrentSession()
@@ -78,6 +97,13 @@ export default function Login() {
     const activeState = useLearningStore.getState()
     if (p) {
       setCondition(p.condition)
+      if (p.condition === 'adaptive_v2' || p.condition === 'fixed_fading') {
+        initializeV2Participant(p.id, p.condition)
+        setCurrentParticipantId(id)
+        persistCurrentSession()
+        navigate('/home')
+        return
+      }
       const isCurrentInterruptedSession =
         activeState.currentParticipantId === id && activeState.sessionStartTime != null
       if (isCurrentInterruptedSession) {
@@ -107,25 +133,28 @@ export default function Login() {
       <div className={`app-container space-y-8 py-4 ${isResearcher ? 'pb-24' : 'pb-6'}`}>
         <header className="space-y-2">
           <h1 className="text-l1 text-[#3D2E7C]">Fading Learning System</h1>
+          <button type="button" className="text-l4 text-[#6353AC] underline" onClick={() => setLanguage(isEnglish ? 'zh' : 'en')}>
+            {isEnglish ? '中文版' : 'English version'}
+          </button>
         </header>
 
         <section className="app-card p-5">
 
           <div className="mt-4 space-y-2">
             <label className="block text-l3 font-medium text-[#3D2E7C]">
-              参与者编号
+              {isEnglish ? 'Participant ID' : '参与者编号'}
             </label>
             <input
               className="w-full rounded-2xl border border-[#9F9DF3] px-3 py-2 text-l3 text-[#3D2E7C] outline-none transition placeholder:text-[#BABABA] focus:border-[#6353AC] focus:ring-2 focus:ring-[#9F9DF3]/30"
-              placeholder="如：A1、B1"
+              placeholder={isEnglish ? 'e.g., A1 or B1' : '如：A1、B1'}
               value={participantId}
               onChange={(e) => setParticipantId(e.target.value)}
             />
-            {trimmedId ? <ConditionBadge condition={detectCondition(trimmedId)} /> : null}
+            {trimmedId ? <ConditionBadge condition={detectCondition(trimmedId)} isEnglish={isEnglish} /> : null}
             {validationError ? (
               <div className="text-l4 text-[#BABABA]">{validationError}</div>
             ) : (
-              <div className="text-l4 text-[#6353AC]">编号可自定义，但不可重复</div>
+              <div className="text-l4 text-[#6353AC]">{isEnglish ? 'Create a unique participant ID' : '编号可自定义，但不可重复'}</div>
             )}
           </div>
 
@@ -136,18 +165,18 @@ export default function Login() {
               disabled={!!validationError}
               onClick={startNew}
             >
-              开始实验
+              {isEnglish ? 'Start' : '开始实验'}
             </button>
           </div>
         </section>
 
         <section className="app-card p-5 bg-[#9F9DF3]">
-          <h2 className="text-l2 text-[#FFFFFF]">已有参与者</h2>
-          <p className="mt-1 text-l4 text-[#EAE8FF]">选择参与者编号继续实验</p>
+          <h2 className="text-l2 text-[#FFFFFF]">{isEnglish ? 'Existing participants' : '已有参与者'}</h2>
+          <p className="mt-1 text-l4 text-[#EAE8FF]">{isEnglish ? 'Select a participant to continue' : '选择参与者编号继续实验'}</p>
 
           <div className="mt-4 space-y-2">
             {participants.length === 0 ? (
-              <div className="app-card p-4 text-l4 text-[#6353AC]">暂无记录</div>
+              <div className="app-card p-4 text-l4 text-[#6353AC]">{isEnglish ? 'No records yet' : '暂无记录'}</div>
             ) : (
               participants.map((p) => {
                 const lastSession =
@@ -159,10 +188,10 @@ export default function Login() {
                   >
                     <div className="min-w-0">
                       <div className="text-l3 font-semibold text-[#3D2E7C]">
-                        参与者 #{p.id}
+                        {isEnglish ? 'Participant' : '参与者'} #{p.id}
                       </div>
                       <div className="mt-0.5 text-l4 text-[#6353AC]">
-                        最近一次：{lastSession ? formatDate(lastSession) : '—'}
+                        {isEnglish ? 'Last session: ' : '最近一次：'}{lastSession ? formatDate(lastSession, isEnglish ? 'en-US' : 'zh-CN') : '—'}
                       </div>
                     </div>
                     <button
@@ -170,7 +199,7 @@ export default function Login() {
                       className="app-btn-primary px-4 py-2"
                       onClick={() => startReturning(p.id)}
                     >
-                      继续
+                      {isEnglish ? 'Continue' : '继续'}
                     </button>
                   </div>
                 )
@@ -183,14 +212,15 @@ export default function Login() {
       {isResearcher && (
         <div className="researcher-tools-bar fixed inset-x-0 bottom-0 border-t border-[#C8C9E8] bg-[#D5D6F2]/95 backdrop-blur">
           <div className="app-container flex items-center justify-between gap-3 py-3">
-            <div className="text-l4 text-[#6353AC]">研究者工具</div>
-            <button
-              type="button"
-              className="app-btn-dark px-4 py-2"
-              onClick={exportAllData}
-            >
-              导出所有数据
-            </button>
+            <div className="text-l4 text-[#6353AC]">{isEnglish ? 'Researcher tools' : '研究者工具'}</div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="app-btn-dark px-4 py-2" onClick={exportAllData}>
+                {isEnglish ? 'Export A–C data' : '导出 A–C 数据'}
+              </button>
+              <button type="button" className="app-btn-dark px-4 py-2" onClick={exportAllV2Data}>
+                {isEnglish ? 'Export D/E V2 data' : '导出 D/E V2 数据'}
+              </button>
+            </div>
           </div>
         </div>
       )}

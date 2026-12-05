@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import FadingIndicator from '../components/FadingIndicator'
+import { useLanguage } from '../i18n'
 import { experimentQuestions } from '../data/questions'
 import { useLearningStore } from '../store/learningStore'
 import type { FadingStage } from '../types'
@@ -36,6 +37,7 @@ const STAGE_META: Record<FadingStage, StageMeta> = {
 }
 
 export default function Feedback() {
+  const { isEnglish } = useLanguage()
   const navigate = useNavigate()
   const location = useLocation()
   const state = (location.state as FeedbackRouteState | null) ?? null
@@ -52,9 +54,9 @@ export default function Feedback() {
     : []
 
   const isCorrect = state?.isCorrect ?? false
-  const correctAnswer = state?.correctAnswer ?? '未知'
+  const correctAnswer = state?.correctAnswer ?? (isEnglish ? 'Unknown' : '未知')
   const questionContent =
-    state?.questionContent ?? '未获取到题目信息，请返回学习页面重新开始。'
+    state?.questionContent ?? (isEnglish ? 'Problem information is unavailable. Please return and try again.' : '未获取到题目信息，请返回学习页面重新开始。')
 
   const stage = STAGE_META[fadingStage]
 
@@ -62,7 +64,7 @@ export default function Feedback() {
     <div className="app-page py-4">
       <div className="app-container space-y-6">
       <header>
-        <h1 className="text-l1 text-[#3D2E7C]">本题总结</h1>
+        <h1 className="text-l1 text-[#3D2E7C]">{isEnglish ? 'Problem Summary' : '本题总结'}</h1>
       </header>
 
       <section className="app-card overflow-hidden p-0">
@@ -82,26 +84,25 @@ export default function Feedback() {
                   : 'bg-[#FF9BB3]/50 text-[#8B2040]',
               ].join(' ')}
             >
-              {isCorrect ? '回答正确 ✅' : '回答错误 💪'}
+              {isEnglish ? (isCorrect ? 'Correct ✅' : 'Incorrect 💪') : (isCorrect ? '回答正确 ✅' : '回答错误 💪')}
             </span>
           </div>
 
           <div className="space-y-4 text-l3 leading-relaxed text-[#3D2E7C]">
             <div>
-              <div className="mb-1 text-l4 font-medium text-[#6353AC]">题目回顾</div>
+              <div className="mb-1 text-l4 font-medium text-[#6353AC]">{isEnglish ? 'Problem' : '题目回顾'}</div>
               <div className="text-question text-[#2D2D2D]">{questionContent}</div>
             </div>
 
             <div>
-              <div className="mb-1 text-l4 font-medium text-[#6353AC]">正确答案</div>
+              <div className="mb-1 text-l4 font-medium text-[#6353AC]">{isEnglish ? 'Correct answer' : '正确答案'}</div>
               <div className="text-question text-[#2D2D2D]">{correctAnswer}</div>
             </div>
 
             <div>
-              <div className="mb-1 text-l4 font-medium text-[#6353AC]">解析</div>
+              <div className="mb-1 text-l4 font-medium text-[#6353AC]">{isEnglish ? 'Explanation' : '解析'}</div>
               <div>
-                先把较小的数量看作 1 份，根据倍数关系确定另一个数量的份数；
-                再用已知的总数或差求出 1 份，并检查两个答案。
+                {isEnglish ? 'Represent the smaller quantity as 1 part and use the multiplicative relationship to find the other number of parts. Then use the given sum or difference to find 1 part and check both answers.' : <>先把较小的数量看作 1 份，根据倍数关系确定另一个数量的份数；再用已知的总数或差求出 1 份，并检查两个答案。</>}
               </div>
             </div>
           </div>
@@ -110,7 +111,7 @@ export default function Feedback() {
 
       {condition === 'fading' ? (
         <section className="app-card p-5">
-          <h2 className="text-l2 text-[#3D2E7C]">能力状态更新</h2>
+          <h2 className="text-l2 text-[#3D2E7C]">{isEnglish ? 'Ability Update' : '能力状态更新'}</h2>
 
           <div className="mt-4 space-y-4">
             <FadingIndicator skillKey={currentSkillType ?? undefined} />
@@ -122,7 +123,9 @@ export default function Feedback() {
                   stage.badgeClass,
                 ].join(' ')}
               >
-                {stage.label}
+                {isEnglish
+                  ? ({ full_support: 'Full Support', partial: 'Procedural Support', minimal: 'Directional Support', none: 'No Support' } as const)[fadingStage]
+                  : stage.label}
               </span>
             </div>
 
@@ -134,7 +137,7 @@ export default function Feedback() {
                   : 'bg-[#FF9BB3]/40 text-[#8B2040]',
               ].join(' ')}
             >
-              {isCorrect ? '太棒了！继续加油 🌟' : '继续练习，你会进步的 💪'}
+              {isEnglish ? (isCorrect ? 'Great work! Keep going 🌟' : 'Keep practising—you are making progress 💪') : (isCorrect ? '太棒了！继续加油 🌟' : '继续练习，你会进步的 💪')}
             </div>
           </div>
         </section>
@@ -157,14 +160,14 @@ export default function Feedback() {
             navigate('/learning')
           }}
         >
-          继续学习
+          {isEnglish ? 'Continue learning' : '继续学习'}
         </button>
         <button
           type="button"
           className="app-btn-outline px-5 py-2.5"
           onClick={() => navigate('/home')}
         >
-          返回主页
+          {isEnglish ? 'Back to home' : '返回主页'}
         </button>
       </div>
       </div>

@@ -1,8 +1,7 @@
 import type { QuestionData } from '../data/questions'
 import type { FadingStage, StudyCondition } from '../types'
 
-const DEEPSEEK_BASE_URL = 'https://api.deepseek.com/v1'
-const DEEPSEEK_API_KEY = import.meta.env.VITE_DEEPSEEK_API_KEY as string | undefined
+const HINT_API_URL = import.meta.env.VITE_HINT_API_URL as string | undefined
 
 export const EMPTY_CHECK_HINT = '先试着从题目里找找两个数量、倍数和已知的总数或差吧～'
 
@@ -37,24 +36,40 @@ function supportInstruction(stage: FadingStage, question: QuestionData, step: 1 
   return `用具体数字引导计算：${question.knownAmount} ÷ ${parts} = ？求1份，再用1份 × ${question.factor} = ？求${question.largerLabel}。`
 }
 
-async function deepSeekChat(systemPrompt: string, userContent: string, maxTokens = 350): Promise<string> {
-  if (!DEEPSEEK_API_KEY || DEEPSEEK_API_KEY === 'your_api_key_here') {
-    return '请先在项目根目录 .env 中配置有效的 VITE_DEEPSEEK_API_KEY 后再使用 AI 提示。'
+async function requestHint(
+  systemPrompt: string,
+  userContent: string,
+  fallback: string,
+  maxTokens = 350,
+): Promise<string> {
+  if (!HINT_API_URL) {
+    return fallback
   }
-  const response = await fetch(`${DEEPSEEK_BASE_URL}/chat/completions`, {
+  const response = await fetch(HINT_API_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${DEEPSEEK_API_KEY}` },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'deepseek-chat', max_tokens: maxTokens,
-      messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userContent }],
+      systemPrompt,
+      userContent,
+      maxTokens,
     }),
   })
-  const data = (await response.json()) as { choices?: { message?: { content?: string } }[]; error?: { message?: string } }
+  const data = (await response.json()) as { content?: string; error?: string }
   if (!response.ok) {
-    console.error('DeepSeek API error:', data.error?.message ?? response.statusText)
-    return '暂时无法获取提示，请稍后再试。'
+    console.error('Hint API error:', data.error ?? response.statusText)
+    return fallback
   }
-  return data.choices?.[0]?.message?.content?.trim() || '暂时无法获取提示，请稍后再试。'
+  return data.content?.trim() || fallback
+}
+
+export function deterministicStep3Hint(question: QuestionData, stage: FadingStage): string {
+  if (stage === 'none') return ''
+  if (stage === 'minimal') return '先想一想：应该先求出1份的数量，再求另一个数量。'
+  if (stage === 'partial') {
+    return `先用题目给出的${question.subtype === 'sum' ? '总数除以总份数' : '差除以相差份数'}求出1份，再用1份乘倍数求出另一个数量。`
+  }
+  const parts = question.subtype === 'sum' ? 1 + question.factor : question.factor - 1
+  return `先计算 ${question.knownAmount} ÷ ${parts}，求出${question.baseLabel}这1份的数量；再用1份的数量 × ${question.factor}，求出${question.largerLabel}的数量。`
 }
 
 async function generate(
@@ -68,13 +83,14 @@ async function generate(
   const resolved = effectiveStage(stage, condition)
   const instruction = supportInstruction(resolved, question, step)
   if (!instruction) return ''
+  const fallback = step === 3 ? deterministicStep3Hint(question, resolved) : ''
   const system = `你是小学数学辅导老师，正在辅导“倍数关系与份数表示”问题。${instruction}${FORMAT_RULES}`
   const user = `题目：${question.content}\n题目信息：${problemFacts(question)}${feedback ? `\n学生填写：${feedback}` : ''}\n只针对当前步骤给提示。`
   try {
-    return await deepSeekChat(system, user, resolved === 'minimal' ? 120 : 350)
+    return await requestHint(system, user, fallback, resolved === 'minimal' ? 120 : 350)
   } catch (error) {
-    console.error('DeepSeek API error:', error)
-    return '暂时无法获取提示，请稍后再试。'
+    console.error('Hint API error:', error)
+    return fallback
   }
 }
 

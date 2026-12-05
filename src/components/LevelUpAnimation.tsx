@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 
 import successImage from '../assets/success.png'
+import { useLanguage } from '../i18n'
 import type { FadingStage } from '../types'
 
 export interface LevelUpAnimationProps {
@@ -29,6 +30,7 @@ function encouragementForLevel(level: number) {
 }
 
 export default function LevelUpAnimation(props: LevelUpAnimationProps) {
+  const { isEnglish } = useLanguage()
   const {
     show,
     previousLevel,
@@ -57,25 +59,26 @@ export default function LevelUpAnimation(props: LevelUpAnimationProps) {
       >
         <div className="flex flex-col items-center text-center">
           <div className="text-[64px] leading-none text-[#FF9BB3]">
-            <img src={successImage} width="200" height="200" alt="能力提升" />
+            <img src={successImage} width="200" height="200" alt={isEnglish ? 'Level up' : '能力提升'} />
           </div>
-          <div className="mt-2 text-l1 text-[#6353AC]">能力提升了！</div>
+          <div className="mt-2 text-l1 text-[#6353AC]">{isEnglish ? 'Your ability has improved!' : '能力提升了！'}</div>
           <div className="mt-1 text-l4 font-medium text-[#6353AC]">
-            等级 {previousLevel} → 等级 {newLevel}
+            {isEnglish ? 'Level' : '等级'} {previousLevel} → {isEnglish ? 'Level' : '等级'} {newLevel}
           </div>
 
           {stageChanged ? (
             <div className="mt-3 rounded-2xl bg-[#D5D6F2] px-3 py-2 text-l3 text-[#3D2E7C]">
-              AI 辅助已减少：{STAGE_LABELS[previousStage].label} →{' '}
-              {STAGE_LABELS[newStage].label}
+              {isEnglish ? 'Support has faded: ' : 'AI 辅助已减少：'}
+              {isEnglish ? ({ full_support: 'Full Support', partial: 'Procedural Support', minimal: 'Directional Support', none: 'No Support' } as const)[previousStage] : STAGE_LABELS[previousStage].label} →{' '}
+              {isEnglish ? ({ full_support: 'Full Support', partial: 'Procedural Support', minimal: 'Directional Support', none: 'No Support' } as const)[newStage] : STAGE_LABELS[newStage].label}
             </div>
           ) : null}
 
           <div className="mt-4 rounded-2xl bg-[#FF9BB3]/50 px-3 py-2 text-l3 text-[#2D2D2D]">
-            {encouragement}
+            {isEnglish ? (newLevel >= 4 ? 'You can now solve problems independently!' : newLevel === 3 ? 'Great work! The system will now provide fewer hints.' : 'You understand the main idea. Keep going!') : encouragement}
           </div>
 
-          <div className="mt-4 text-l4 text-[#2D2D2D]/60">点击任意位置关闭</div>
+          <div className="mt-4 text-l4 text-[#2D2D2D]/60">{isEnglish ? 'Tap anywhere to close' : '点击任意位置关闭'}</div>
         </div>
       </div>
 

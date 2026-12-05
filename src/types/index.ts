@@ -1,6 +1,6 @@
 export type FadingStage = 'full_support' | 'partial' | 'minimal' | 'none'
 
-export type StudyCondition = 'fading' | 'fixed' | 'no_ai'
+export type StudyCondition = 'fading' | 'fixed' | 'no_ai' | 'adaptive_v2' | 'fixed_fading'
 
 export type SkillType = '倍数份数关系'
 

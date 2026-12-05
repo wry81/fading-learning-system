@@ -5,8 +5,11 @@ import FadingIndicator from '../components/FadingIndicator'
 import LevelUpAnimation from '../components/LevelUpAnimation'
 import StepScaffold, { type StepSubmitMeta } from '../components/StepScaffold'
 import { experimentQuestions } from '../data/questions'
+import { questionText, useLanguage } from '../i18n'
 import { useLearningStore } from '../store/learningStore'
 import type { AnswerRecord, FadingStage, SkillType, StudyCondition } from '../types'
+import { supportChangesFromLegacyRecord } from '../measurement/microSurvey'
+import { useMicroSurveyStore } from '../store/microSurveyStore'
 
 const SKILL_TYPE_HEADER: Record<SkillType, string> = {
   倍数份数关系: '倍数份数关系',
@@ -14,6 +17,7 @@ const SKILL_TYPE_HEADER: Record<SkillType, string> = {
 
 export default function Learning() {
   const navigate = useNavigate()
+  const { language, isEnglish } = useLanguage()
   const condition =
     useLearningStore((s) => s.condition) ?? ('fading' as StudyCondition)
   const currentQuestionIndex = useLearningStore((s) => s.currentQuestionIndex)
@@ -23,6 +27,7 @@ export default function Learning() {
   const currentParticipantId = useLearningStore((s) => s.currentParticipantId)
   const sessionStartTime = useLearningStore((s) => s.sessionStartTime)
   const setPendingAnswerRecord = useLearningStore((s) => s.setPendingAnswerRecord)
+  const saveSupportChanges = useMicroSurveyStore((s) => s.saveSupportChanges)
 
   const filteredQuestions = useMemo(
     () => (currentSkillType ? experimentQuestions(currentSkillType) : []),
@@ -52,12 +57,15 @@ export default function Learning() {
 
   const correctAnswerText = useMemo(() => {
     if (!currentQuestion) return ''
+    const localized = questionText(currentQuestion, language)
     return currentQuestion.correctAnswers
       .map((answer, index) =>
-        `${currentQuestion.answerLabels[index]}：${answer}${currentQuestion.answerUnits[index]}`,
+        isEnglish
+          ? `${localized.answerLabels[index]}: ${answer} ${localized.unit}`
+          : `${currentQuestion.answerLabels[index]}：${answer}${currentQuestion.answerUnits[index]}`,
       )
-      .join('；')
-  }, [currentQuestion])
+      .join(isEnglish ? '; ' : '；')
+  }, [currentQuestion, isEnglish, language])
 
   const [submitted, setSubmitted] = useState(false)
   const [isCorrect, setIsCorrect] = useState(false)
@@ -87,7 +95,7 @@ export default function Learning() {
     return null
   }
 
-  const skillHeader = SKILL_TYPE_HEADER[currentSkillType]
+  const skillHeader = isEnglish ? 'Multiplicative Relationships and Parts' : SKILL_TYPE_HEADER[currentSkillType]
 
   const dismissLevelUp = () => {
     setShowLevelUp(false)
@@ -150,13 +158,14 @@ export default function Learning() {
         fadingTransitionOccurred: bktResult.stageChanged,
       },
     }
+    saveSupportChanges(supportChangesFromLegacyRecord(answerRecord))
     setPendingAnswerRecord(answerRecord)
 
     const reflectionState = {
-      questionContent: currentQuestion.content,
+      questionContent: questionText(currentQuestion, language).content,
       isCorrect: correct,
       correctAnswer: correctAnswerText,
-      subject: currentQuestion.subject,
+      subject: questionText(currentQuestion, language).subject,
       skillType: currentQuestion.skillType,
       questionId: currentQuestion.id,
       answerRecord,
@@ -186,8 +195,7 @@ export default function Learning() {
         ) : null}
 
         <div className="text-l4 font-medium text-[#6353AC]">
-          {skillHeader} — 第 {currentQuestionIndex + 1} 题 / 共{' '}
-          {filteredQuestions.length} 题
+          {isEnglish ? `${skillHeader} — Problem ${currentQuestionIndex + 1} of ${filteredQuestions.length}` : <>{skillHeader} — 第 {currentQuestionIndex + 1} 题 / 共 {filteredQuestions.length} 题</>}
         </div>
 
         <StepScaffold
@@ -206,7 +214,7 @@ export default function Learning() {
                 : 'bg-[#FF9BB3]/40 text-[#8B2040]',
             ].join(' ')}
           >
-            已提交：{isCorrect ? '正确 ✅' : '错误，再想想 💪'}
+            {isEnglish ? `Submitted: ${isCorrect ? 'Correct ✅' : 'Not correct yet 💪'}` : `已提交：${isCorrect ? '正确 ✅' : '错误，再想想 💪'}`}
           </div>
         ) : null}
 

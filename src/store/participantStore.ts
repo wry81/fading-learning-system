@@ -2,6 +2,9 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 import type { Participant, Session, StudyCondition } from '../types'
+import { allExperimentVersions } from '../experimentVersions'
+import { useMicroSurveyStore } from './microSurveyStore'
+import { commonStageRecordsFromLegacy } from '../measurement/commonStageProcess'
 
 type ParticipantStore = {
   participants: Participant[]
@@ -20,6 +23,8 @@ export function detectCondition(id: string): StudyCondition {
   if (prefix === 'A') return 'fading'
   if (prefix === 'B') return 'fixed'
   if (prefix === 'C') return 'no_ai'
+  if (prefix === 'D') return 'adaptive_v2'
+  if (prefix === 'E') return 'fixed_fading'
   return 'fading'
 }
 
@@ -76,10 +81,30 @@ export const useParticipantStore = create<ParticipantStore>()(persist((set, get)
   },
 
   exportAllData: () => {
+    const micro = useMicroSurveyStore.getState()
+    const problemRecords = get().participants.flatMap((participant) =>
+      participant.sessions.flatMap((session) => session.answers))
     const payload = {
-      schemaVersion: 2,
+      schemaVersion: 'interaction_withdrawal_v1',
       exportedAt: nowIso(),
+      algorithmVersions: allExperimentVersions(),
+      experimentVersions: allExperimentVersions(),
       participants: get().participants,
+      problemRecords,
+      stageProcessRecords: problemRecords.flatMap(commonStageRecordsFromLegacy),
+      questionnaireResponses: useMicroSurveyStore.getState().responses.filter(
+        (event) => event.condition === 'fading' || event.condition === 'fixed' || event.condition === 'no_ai',
+      ),
+      supportChanges: useMicroSurveyStore.getState().supportChanges.filter(
+        (event) => event.condition === 'fading' || event.condition === 'fixed' || event.condition === 'no_ai',
+      ),
+      supportDecisionChanges: micro.supportChanges.filter(
+        (event) => event.condition === 'fading' || event.condition === 'fixed' || event.condition === 'no_ai',
+      ),
+      withdrawalExperiencedEvents: [],
+      withdrawalOutcomes: [],
+      recordingSyncEvents: micro.recordingSyncEvents.filter((event) =>
+        get().participants.some((participant) => participant.id === event.participantId)),
     }
 
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
