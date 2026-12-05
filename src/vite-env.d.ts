@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_HINT_API_URL?: string
+  readonly VITE_RECORDING_SYNC_ENABLED?: string
 }
 
 interface ImportMeta {

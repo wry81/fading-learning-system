@@ -23,8 +23,6 @@ jobs:
         
       - name: Build
         run: npm run build
-        env:
-          VITE_HINT_API_URL: ${{ vars.VITE_HINT_API_URL }}
           
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v3
