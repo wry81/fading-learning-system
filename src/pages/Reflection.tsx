@@ -36,7 +36,6 @@ export default function Reflection() {
   const localizedQuestion = sourceQuestion ? questionText(sourceQuestion, language) : null
 
   const [reflection, setReflection] = useState('')
-  const [reflectionSkipped, setReflectionSkipped] = useState(false)
   const submittedRef = useRef(false)
 
   const questionContent =
@@ -59,11 +58,12 @@ export default function Reflection() {
 
   const canSubmit =
     answerRecord != null &&
-    (reflectionSkipped || reflection.trim().length >= 10)
+    (reflection.trim().length === 0 || reflection.trim().length >= 10)
 
   const submitPostProblem = (surveyAnswers: SurveyAnswerInput[], reflectionSubmittedAt: number) => {
     if (!canSubmit || submittedRef.current || !answerRecord) return
     submittedRef.current = true
+    const reflectionSkipped = reflection.trim().length === 0
     const surveyContext = createLegacySurveyContext(answerRecord)
     saveResponses(buildQuestionnaireEvents(surveyContext, surveyAnswers, reflectionSubmittedAt))
     addAnswerRecord({
@@ -122,26 +122,10 @@ export default function Reflection() {
             rows={3}
             placeholder={isEnglish ? 'Explain your steps as if you were helping a classmate...' : '就像在给同学解释一样，说说你的解题步骤...'}
             value={reflection}
-            disabled={reflectionSkipped}
-            onChange={(event) => {
-              setReflection(event.target.value)
-              setReflectionSkipped(false)
-            }}
+            onChange={(event) => setReflection(event.target.value)}
           />
-          <div className="mt-4 flex items-center justify-between gap-3">
-            <div className="text-l4 text-[#6353AC]">
-              {isEnglish ? (reflectionSkipped ? 'Reflection skipped' : 'You may use voice input') : (reflectionSkipped ? '已选择跳过反思' : '可以使用语音输入哦')}
-            </div>
-            <button
-              type="button"
-              className="app-btn-outline px-4 py-2"
-              onClick={() => {
-                setReflection('')
-                setReflectionSkipped((value) => !value)
-              }}
-            >
-              {isEnglish ? (reflectionSkipped ? 'Write a reflection' : 'Skip reflection') : (reflectionSkipped ? '返回填写' : '跳过反思')}
-            </button>
+          <div className="mt-4 text-l4 text-[#6353AC]">
+            {isEnglish ? 'Optional: leave this blank to continue after completing the questionnaire.' : '反思为选填项；不填写也可以在完成问卷后直接提交。'}
           </div>
         </section>
 

@@ -22,11 +22,13 @@ export default function V2Tutorial() {
   return (
     <div className="app-page py-4">
       <div className="app-container space-y-4">
-        <div className="rounded-2xl bg-[#FFF4CC] p-5">练习题不计入正式的 V2 支持调整。</div>
+        <div className="rounded-2xl bg-[#FFF4CC] p-5">
+          练习题从 Directional Support 开始，不计入正式的 V2 支持调整。如果需要，可以点击“我需要更多帮助”体验更详细的提示。
+        </div>
         <StepScaffold
           question={question}
           condition={condition}
-          v2SupportLevels={{ understand: 3, structure: 3, calculate: 3 }}
+          v2SupportLevels={{ understand: 1, structure: 1, calculate: 1 }}
           onSubmit={(answers) => {
             if (answers.every((answer, index) => answer === question.correctAnswers[index])) setCompleted(true)
           }}

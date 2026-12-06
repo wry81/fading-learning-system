@@ -107,16 +107,16 @@ function englishHint(question: QuestionData, stage: FadingStage, step: 1 | 2 | 3
   if (stage === 'minimal') {
     if (step === 1) return 'Look for how the two quantities are compared.'
     if (step === 2) return 'Try representing the two quantities using parts.'
-    return 'Find the value of 1 part first, then find the other quantity.'
+    return 'Find the value of 1 part first, then find the other quantity. Use written calculation if mental calculation is difficult.'
   }
   if (stage === 'partial') {
     if (step === 1) return 'Identify which quantity is larger, how many times as large it is, and the given sum or difference.'
     if (step === 2) return `Think of ${q.baseLabel} as 1 part, then determine how many ${question.subtype === 'sum' ? 'parts there are altogether' : `more parts ${q.largerLabel} has`}.`
-    return `Divide the given ${question.subtype === 'sum' ? 'sum by the total number of parts' : 'difference by the difference in parts'}, then multiply the value of 1 part by the number of parts.`
+    return `Divide the given ${question.subtype === 'sum' ? 'sum by the total number of parts' : 'difference by the difference in parts'}, then multiply the value of 1 part by the number of parts. For long division, write the known quantity inside the division bracket and the number of parts outside; work from the highest place value by dividing, multiplying, subtracting, and bringing down the next digit.`
   }
   if (step === 1) return `${q.largerLabel} is ${question.factor} times as large as ${q.baseLabel}, so ${q.largerLabel} is larger. The given ${question.subtype === 'sum' ? 'sum' : 'difference'} is ${question.knownAmount} ${q.unit}.`
   if (step === 2) return `Think of ${q.baseLabel} as 1 part and ${q.largerLabel} as ${question.factor} parts. The ${question.subtype === 'sum' ? 'total' : 'difference'} is ${question.subtype === 'sum' ? `1 + ${question.factor}` : `${question.factor} - 1`} = ${parts} parts.`
-  return `The ${question.knownAmount} ${q.unit} ${question.subtype === 'sum' ? 'sum' : 'difference'} corresponds to ${parts} parts. Divide ${question.knownAmount} by ${parts} to find 1 part, then multiply by ${question.factor} to find ${q.largerLabel}.`
+  return `The ${question.knownAmount} ${q.unit} ${question.subtype === 'sum' ? 'sum' : 'difference'} corresponds to ${parts} parts. Use long division for ${question.knownAmount} ÷ ${parts}: write ${question.knownAmount} inside the division bracket and ${parts} outside, then divide, multiply, subtract, and bring down each next digit. After finding 1 part, use written multiplication by ${question.factor}, working from the ones place and carrying when needed, to find ${q.largerLabel}.`
 }
 
 function escalateStage(stage: FadingStage): FadingStage | null {
@@ -170,7 +170,7 @@ function HintActions({
           disabled={loading}
           onClick={onEscalate}
         >
-          {isEnglish ? 'I need more help ↑' : '我需要更多提示 ↑'}
+          {isEnglish ? 'I need more help ↑' : '我需要更多帮助 ↑'}
         </button>
       ) : null}
       {onCheck ? (

@@ -11,12 +11,12 @@ function effectiveStage(stage: FadingStage, condition: StudyCondition): FadingSt
 
 export function deterministicStep3Hint(question: QuestionData, stage: FadingStage): string {
   if (stage === 'none') return ''
-  if (stage === 'minimal') return '先想一想：应该先求出1份的数量，再求另一个数量。'
+  if (stage === 'minimal') return '先求出1份的数量，再求另一个数量；如果心算有困难，可以在草稿纸上列竖式。'
   if (stage === 'partial') {
-    return `先用题目给出的${question.subtype === 'sum' ? '总数除以总份数' : '差除以相差份数'}求出1份，再用1份乘倍数求出另一个数量。`
+    return `先用题目给出的${question.subtype === 'sum' ? '总数除以总份数' : '差除以相差份数'}求出1份，再用1份乘倍数求出另一个数量。列除法竖式时，把已知数量写在除号里面、份数写在除号外面，从最高位开始依次试商、相乘、相减并落下下一位；得到1份后，再列乘法竖式计算另一个数量。`
   }
   const parts = question.subtype === 'sum' ? 1 + question.factor : question.factor - 1
-  return `先计算 ${question.knownAmount} ÷ ${parts}，求出${question.baseLabel}这1份的数量；再用1份的数量 × ${question.factor}，求出${question.largerLabel}的数量。`
+  return `先计算 ${question.knownAmount} ÷ ${parts}，求出${question.baseLabel}这1份的数量。列除法竖式时，把 ${question.knownAmount} 写在除号里面，把 ${parts} 写在除号外面；从最高位开始，依次试商、相乘、相减，再落下下一位，直到算完。然后把刚求出的1份数量与 ${question.factor} 列乘法竖式：数位对齐，从个位开始逐位相乘，记得处理进位，就能求出${question.largerLabel}的数量。`
 }
 
 export function generateStep1InitialFullSupport(question: QuestionData): Promise<string> {
