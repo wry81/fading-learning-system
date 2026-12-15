@@ -80,7 +80,7 @@ export function createInitialStageStates(
 }
 
 /**
- * Researcher-approved fixed sequence for the formal E condition.
+ * Researcher-approved fixed sequence for the formal B condition.
  */
 export const E_FIXED_FADING_CONFIG: FixedFadingConfiguration = {
   configurationVersion: 'fixed_fading_formal_3-3-2-2-1-1-0-0_v1',

@@ -25,7 +25,7 @@ export default function V2Home() {
       <div className="app-container space-y-5">
         <header className="app-card bg-[#FF9BB3] p-5 text-white">
           <h1 className="text-l1">你好，参与者 {participantId}</h1>
-          <p className="mt-2">{condition === 'adaptive_v2' ? 'D 组 · Adaptive Fading V2' : 'E 组 · Fixed Fading'}</p>
+          <p className="mt-2">{condition === 'adaptive_v2' ? 'A 组 · Adaptive Fading' : 'B 组 · Fixed Fading'}</p>
         </header>
         {participant ? (
           <section className="app-card p-5">
@@ -40,7 +40,7 @@ export default function V2Home() {
         ) : null}
         {blocked ? (
           <section className="rounded-2xl border border-[#FFD93D] bg-[#FFF4CC] p-5 text-[#6353AC]">
-            E 组固定渐退配置尚未冻结，因此正式学习入口已禁用。
+            B 组固定渐退配置尚未冻结，因此正式学习入口已禁用。
           </section>
         ) : null}
         <button

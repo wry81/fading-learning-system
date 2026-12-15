@@ -82,9 +82,9 @@ export default function V2Learning() {
     return (
       <div className="app-page py-6">
         <div className="app-container app-card p-6">
-          <h1 className="text-l1 text-[#3D2E7C]">E 组固定渐退配置尚未冻结</h1>
+          <h1 className="text-l1 text-[#3D2E7C]">B 组固定渐退配置尚未冻结</h1>
           <p className="mt-3 text-l3 text-[#6353AC]">
-            系统已识别 E 组，但未冻结的配置不能用于正式学习任务。
+            系统已识别 B 组，但未冻结的配置不能用于正式学习任务。
           </p>
           <button className="app-btn-outline mt-5 px-5 py-2.5" onClick={() => navigate('/home')}>
             返回主页
@@ -112,7 +112,7 @@ export default function V2Learning() {
       <div className="app-container space-y-4">
         <div className="app-card p-4">
           <div className="text-l2 text-[#3D2E7C]">
-            {condition === 'adaptive_v2' ? 'D 组 · Adaptive Fading V2' : 'E 组 · Fixed Fading'}
+            {condition === 'adaptive_v2' ? 'A 组 · Adaptive Fading' : 'B 组 · Fixed Fading'}
           </div>
           <div className="mt-2 grid gap-2 text-l4 sm:grid-cols-3">
             <span>Understand: {stageLabel(active.baselineSupportLevels.understand)}</span>

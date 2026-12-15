@@ -106,9 +106,9 @@ function completedLogs(level: 0 | 1 | 2 | 3): Record<CognitiveStage, StageEventL
 describe('Phase 3 real-system integration', () => {
   beforeEach(() => useAdaptiveV2Store.getState().resetForTests())
 
-  it('routes A–E participant prefixes without changing A–C mappings', () => {
+  it('routes new A–D participant prefixes to the four current conditions', () => {
     expect(['A1', 'B1', 'C1', 'D1', 'E1'].map(detectCondition)).toEqual([
-      'fading', 'fixed', 'no_ai', 'adaptive_v2', 'fixed_fading',
+      'adaptive_v2', 'fixed_fading', 'fixed', 'no_ai', 'no_ai',
     ])
   })
 

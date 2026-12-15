@@ -20,12 +20,10 @@ const nowIso = () => new Date().toISOString()
 
 export function detectCondition(id: string): StudyCondition {
   const prefix = id.trim().charAt(0).toUpperCase()
-  if (prefix === 'A') return 'fading'
-  if (prefix === 'B') return 'fixed'
-  if (prefix === 'C') return 'no_ai'
-  if (prefix === 'D') return 'adaptive_v2'
-  if (prefix === 'E') return 'fixed_fading'
-  return 'fading'
+  if (prefix === 'A') return 'adaptive_v2'
+  if (prefix === 'B') return 'fixed_fading'
+  if (prefix === 'C') return 'fixed'
+  return 'no_ai'
 }
 
 export const useParticipantStore = create<ParticipantStore>()(persist((set, get) => ({
@@ -93,13 +91,13 @@ export const useParticipantStore = create<ParticipantStore>()(persist((set, get)
       problemRecords,
       stageProcessRecords: problemRecords.flatMap(commonStageRecordsFromLegacy),
       questionnaireResponses: useMicroSurveyStore.getState().responses.filter(
-        (event) => event.condition === 'fading' || event.condition === 'fixed' || event.condition === 'no_ai',
+        (event) => event.condition !== 'adaptive_v2' && event.condition !== 'fixed_fading',
       ),
       supportChanges: useMicroSurveyStore.getState().supportChanges.filter(
-        (event) => event.condition === 'fading' || event.condition === 'fixed' || event.condition === 'no_ai',
+        (event) => event.condition !== 'adaptive_v2' && event.condition !== 'fixed_fading',
       ),
       supportDecisionChanges: micro.supportChanges.filter(
-        (event) => event.condition === 'fading' || event.condition === 'fixed' || event.condition === 'no_ai',
+        (event) => event.condition !== 'adaptive_v2' && event.condition !== 'fixed_fading',
       ),
       withdrawalExperiencedEvents: [],
       withdrawalOutcomes: [],

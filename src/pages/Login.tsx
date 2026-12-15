@@ -17,23 +17,23 @@ function formatDate(iso: string, locale: string) {
 function ConditionBadge({ condition, isEnglish }: { condition: StudyCondition; isEnglish: boolean }) {
   const meta = {
     fading: {
-      label: isEnglish ? 'Condition A: Adaptive AI Scaffolding' : '实验组：AI自适应脚手架',
+      label: isEnglish ? 'Legacy Condition: Adaptive AI Scaffolding' : '旧版 A 组：AI自适应脚手架',
       cls: 'bg-[#FF9BB3]/40 text-[#3D2E7C]',
     },
     fixed: {
-      label: isEnglish ? 'Condition B: Continuous AI Support' : '对照组：固定AI脚手架',
+      label: isEnglish ? 'Condition C: Continuous Full Support' : 'C 组：连续全力辅助',
       cls: 'bg-[#C9EBCA] text-[#2D5E30]',
     },
     no_ai: {
-      label: isEnglish ? 'Condition C: No AI Support' : '对照组：无AI支持',
+      label: isEnglish ? 'Condition D: No AI Support' : 'D 组：无 AI 辅助',
       cls: 'bg-[#D5D6F2] text-[#6353AC]',
     },
     adaptive_v2: {
-      label: isEnglish ? 'Condition D: Adaptive Fading V2' : 'D 组：Adaptive Fading V2',
+      label: isEnglish ? 'Condition A: Adaptive Fading' : 'A 组：Adaptive Fading',
       cls: 'bg-[#FFD93D]/40 text-[#3D2E7C]',
     },
     fixed_fading: {
-      label: isEnglish ? 'Condition E: Fixed Fading' : 'E 组：固定渐退',
+      label: isEnglish ? 'Condition B: Fixed Fading' : 'B 组：Fixed Fading',
       cls: 'bg-[#B8E4FF] text-[#3D2E7C]',
     },
   }[condition]
@@ -215,10 +215,10 @@ export default function Login() {
             <div className="text-l4 text-[#6353AC]">{isEnglish ? 'Researcher tools' : '研究者工具'}</div>
             <div className="flex flex-wrap gap-2">
               <button type="button" className="app-btn-dark px-4 py-2" onClick={exportAllData}>
-                {isEnglish ? 'Export A–C data' : '导出 A–C 数据'}
+                {isEnglish ? 'Export C–D and legacy data' : '导出 C–D 组及旧版数据'}
               </button>
               <button type="button" className="app-btn-dark px-4 py-2" onClick={exportAllV2Data}>
-                {isEnglish ? 'Export D/E V2 data' : '导出 D/E V2 数据'}
+                {isEnglish ? 'Export A–B fading data' : '导出 A–B 渐退组数据'}
               </button>
             </div>
           </div>
