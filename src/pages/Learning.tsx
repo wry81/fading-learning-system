@@ -100,7 +100,7 @@ export default function Learning() {
   const dismissLevelUp = () => {
     setShowLevelUp(false)
     if (pendingNav) {
-      navigate('/reflection', { state: pendingNav.reflectionState })
+      navigate('/feedback', { state: pendingNav.reflectionState })
       setPendingNav(null)
     }
   }
@@ -184,7 +184,7 @@ export default function Learning() {
       return
     }
 
-    navigate('/reflection', { state: reflectionState })
+    navigate('/feedback', { state: reflectionState })
   }
 
   return (

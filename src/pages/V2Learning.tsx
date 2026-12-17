@@ -70,7 +70,7 @@ export default function V2Learning() {
   }, [condition, nextBaseline, participant, participantId, question, startProblem])
 
   useEffect(() => {
-    if (participant?.pendingRecordId) navigate('/v2-reflection', { replace: true })
+    if (participant?.pendingRecordId) navigate('/v2-survey', { replace: true })
     if (participant?.completed) navigate('/v2-completion', { replace: true })
   }, [navigate, participant?.completed, participant?.pendingRecordId])
 
@@ -104,7 +104,7 @@ export default function V2Learning() {
   const handleSubmit = (answers: number[]) => {
     if (!participantId) return
     const record = completeProblem(participantId, answers, question.correctAnswers)
-    if (record) navigate('/v2-reflection')
+    if (record) navigate('/v2-survey')
   }
 
   return (

@@ -262,19 +262,19 @@ describe('child micro-survey measurement and linking', () => {
     })
   })
 
-  it('records skips, response time, condition, versions, and traceable links', () => {
+  it('records selected answers, response time, condition, versions, and traceable links', () => {
     const previous = record('P1', 1, 3, {
       calculate: decision('P1', 'calculate', 3, 2),
     })
     const current = record('P2', 2, 2)
     const context = createV2SurveyContext(current, experienced(previous, current, ['calculate']))
     const answers = regularAnswers(context)
-    answers[0] = { ...answers[0]!, responseCode: '', responseValue: null, skipped: true }
+    answers[0] = { ...answers[0]!, responseCode: 'mostly_self', responseValue: 4, skipped: false }
     const events = buildQuestionnaireEvents(context, answers, 2500)
     expect(events[0]).toMatchObject({
-      skipped: true,
-      responseCode: '',
-      responseValue: null,
+      skipped: false,
+      responseCode: 'mostly_self',
+      responseValue: 4,
       responseTimeMs: 1500,
       condition: 'adaptive_v2',
       questionnaireVersion: QUESTIONNAIRE_VERSION,

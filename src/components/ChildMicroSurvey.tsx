@@ -20,7 +20,7 @@ import {
 } from '../measurement/surveyOptions'
 import type { SurveyOption } from '../measurement/surveyOptions'
 
-type SelectedAnswer = { code: string; value: number } | { skipped: true }
+type SelectedAnswer = { code: string; value: number }
 type Answers = Partial<Record<string, SelectedAnswer>>
 
 function answerKey(questionId: QuestionnaireQuestionId, stage: CognitiveStage) {
@@ -32,13 +32,11 @@ function SurveyRow({
   options,
   selected,
   onSelect,
-  onSkip,
 }: {
   label: string
   options: SurveyOption[]
   selected: SelectedAnswer | undefined
   onSelect: (option: SurveyOption) => void
-  onSkip: () => void
 }) {
   return (
     <div className="border-t border-[#E3E1F2] py-4 first:border-t-0 first:pt-0 last:pb-0">
@@ -65,16 +63,6 @@ function SurveyRow({
           )
         })}
       </div>
-      <button
-        type="button"
-        className={[
-          'mt-2 rounded-xl px-3 py-2 text-l4 underline',
-          selected && 'skipped' in selected ? 'bg-[#D5D6F2] text-[#3D2E7C]' : 'text-[#6353AC]',
-        ].join(' ')}
-        onClick={onSkip}
-      >
-        暂时不回答
-      </button>
     </div>
   )
 }
@@ -126,9 +114,9 @@ export default function ChildMicroSurvey({
       return {
         questionId,
         stage,
-        responseCode: 'skipped' in answer ? '' : answer.code,
-        responseValue: 'skipped' in answer ? null : answer.value,
-        skipped: 'skipped' in answer,
+        responseCode: answer.code,
+        responseValue: answer.value,
+        skipped: false,
         presentedAt: presentedAt[key]!,
       }
     }), submittedAt)
@@ -150,7 +138,6 @@ export default function ChildMicroSurvey({
               options={contributionOptions}
               selected={answers[answerKey('Q1_STAGE_CONTRIBUTION', stage)]}
               onSelect={(option) => select('Q1_STAGE_CONTRIBUTION', stage, option)}
-              onSkip={() => select('Q1_STAGE_CONTRIBUTION', stage, { skipped: true })}
             />
           ))}
         </div>
@@ -166,7 +153,6 @@ export default function ChildMicroSurvey({
               options={DIFFICULTY_OPTIONS}
               selected={answers[answerKey('Q2_STAGE_DIFFICULTY', stage)]}
               onSelect={(option) => select('Q2_STAGE_DIFFICULTY', stage, option)}
-              onSkip={() => select('Q2_STAGE_DIFFICULTY', stage, { skipped: true })}
             />
           ))}
         </div>
@@ -183,7 +169,6 @@ export default function ChildMicroSurvey({
               options={POST_FADE_OPTIONS}
               selected={answers[answerKey('Q3_POST_FADE_CONFIDENCE', fade.stage)]}
               onSelect={(option) => select('Q3_POST_FADE_CONFIDENCE', fade.stage, option)}
-              onSkip={() => select('Q3_POST_FADE_CONFIDENCE', fade.stage, { skipped: true })}
             />
           </div>
         </section>
